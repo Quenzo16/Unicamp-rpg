@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>RPG da Unicamp — Futurista Acadêmico (Expandido)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">RPG da Unicamp — Futurista Acadêmico (Expandido)</div>
+  <div class="controls">
+    <label for="mode">Modo:</label>
+    <select id="mode"><option value="mix">Misturado</option><option value="fuvest">Fuvest</option><option value="unicamp" selected>Unicamp</option></select>
+    <button id="btnName" class="btn">Alterar Nome (~)</button>
+    <button id="btnDownload" class="btn">Exportar Progresso</button>
+  </div>
+</header>
+<main class="container">
+  <aside class="sidebar">
+    <div class="player-card">
+      <div id="playerName">Herói</div>
+      <div id="playerLevel">Nível 1 • XP: 0</div>
+      <div id="playerMedals">Medalhas: —</div>
+      <div class="mini-controls">
+        <button id="saveBtn" class="btn ghost">Salvar</button>
+        <button id="resetBtn" class="btn ghost">Resetar</button>
+      </div>
+    </div>
+    <nav class="nav">
+      <h3>Reinos</h3>
+      <ul id="realmList"></ul>
+    </nav>
+    <div class="links">
+      <h4>Recursos</h4>
+      <a href="Guia_Matematica_Unicamp_RPG.md" target="_blank">Guia Matemática (MD)</a>
+      <a href="deploy_instructions.md" target="_blank">Como hospedar no Vercel</a>
+    </div>
+  </aside>
+  <section class="content">
+    <div id="mapArea" class="mapArea"></div>
+    <div id="missionPanel" class="panel empty">Selecione um reino e missão para começar.</div>
+    <div id="log" class="log"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

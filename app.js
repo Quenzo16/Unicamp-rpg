@@ -1,0 +1,41 @@
+// Expanded RPG site app.js - versão expandida\nconst REINOS = [{"name": "Matemática", "emoji": "∑", "missions": ["Funções", "Equações e Inequações", "Geometria plana", "Geometria espacial", "Geometria analítica", "Trigonometria", "Polinômios e raízes", "Matrizes e determinantes", "Probabilidade e combinatória"]}, {"name": "Física", "emoji": "⚙️", "missions": ["Mecânica", "Trabalho e Energia", "Termodinâmica", "Movimento circular", "Eletricidade", "Fluidos", "Óptica"]}, {"name": "Química", "emoji": "⚗️", "missions": ["Estequiometria", "Soluções", "Cinética", "Equilíbrio", "Termoquímica", "Eletroquímica", "Química orgânica"]}, {"name": "Biologia", "emoji": "🧬", "missions": ["Citologia", "Genética", "Evolução", "Ecologia", "Fisiologia"]}];
+const SAMPLE_QS = {"Funções": [{"q": "Considere f(x)=(2x-1)/(x+1). Qual é a assíntota vertical?", "choices": ["x=1", "x=-1", "y=2", "y=-1"], "a": 1}, {"q": "Qual a condição para que uma função seja injetora?", "choices": ["Imagens distintas para elementos distintos", "Contradomínio seja igual ao domínio", "Gráfico simétrico em relação ao eixo y", "Função seja periódica"], "a": 0}, {"q": "Se f(x)=x^2 e g(x)=x+1, qual é (f∘g)(x)?", "choices": ["(x+1)^2", "x^2+1", "x^2+x+1", "x^2+2x"], "a": 0}], "Equações e Inequações": [{"q": "Resolva x^2-5x+6=0.", "choices": ["x=2 e 3", "x=-2 e -3", "x=1 e 6", "x=-1 e -6"], "a": 0}, {"q": "Qual o conjunto solução de 2x-3<1?", "choices": ["x<2", "x<1", "x<3", "x<0"], "a": 0}], "Geometria plana": [{"q": "Num triângulo retângulo, qual é a relação de Pitágoras?", "choices": ["a^2+b^2=c^2", "a+b=c", "ab=c^2", "a^2-b^2=c"], "a": 0}, {"q": "Se dois triângulos são semelhantes, as medidas correspondentes são:", "choices": ["proporcionais", "iguais", "opostas", "independentes"], "a": 0}], "Geometria espacial": [{"q": "Volume de um cilindro de raio r e altura h:", "choices": ["πr^2h", "(4/3)πr^3", "2πr h", "πr h"], "a": 0}, {"q": "Área total de uma esfera de raio r:", "choices": ["4πr^2", "πr^2", "2πr^2", "(4/3)πr^3"], "a": 0}], "Probabilidade e combinatória": [{"q": "Número de permutações de 3 elementos distintos:", "choices": ["6", "3", "9", "24"], "a": 0}, {"q": "Probabilidade de tirar uma carta de copas de um baralho padrão:", "choices": ["1/4", "1/2", "1/13", "1/52"], "a": 0}], "Mecânica": [{"q": "Qual a segunda lei de Newton?", "choices": ["F=ma", "E=mc^2", "V=d/t", "p=mv"], "a": 0}, {"q": "A força de atrito é sempre:", "choices": ["oposta ao movimento relativo", "a favor do movimento", "perpendicular ao movimento", "igual à força normal"], "a": 0}], "Trabalho e Energia": [{"q": "Energia cinética de massa m e velocidade v:", "choices": ["(1/2)mv^2", "mgh", "Fd", "mv"], "a": 0}, {"q": "Trabalho realizado por força constante F ao deslocar d (na direção da força):", "choices": ["F·d", "m·a", "Fd^2", "F/d"], "a": 0}], "Estequiometria": [{"q": "Qual a massa molar do H2O (aprox)?", "choices": ["18 g/mol", "34 g/mol", "16 g/mol", "2 g/mol"], "a": 0}, {"q": "Se reagente limitante se esgota, o que acontece com o rendimento teórico?", "choices": ["é determinado pelo reagente limitante", "aumenta indefinidamente", "não existe rendimento", "depende do solvente"], "a": 0}], "Citologia": [{"q": "Organelas responsáveis pela produção de ATP:", "choices": ["Mitocôndrias", "Cloroplastos", "Lisossomos", "Ribossomos"], "a": 0}, {"q": "Membrana plasmática é composta principalmente por:", "choices": ["bicamada lipídica", "polissacarídeos", "peptídeos", "DNA"], "a": 0}], "Genética": [{"q": "Trabalhos de Mendel mostraram que as características:", "choices": ["são herdadas por unidades discretas (genes)", "são sempre dominantes", "não se misturam", "são mutáveis apenas por ambiente"], "a": 0}, {"q": "Qual é a molécula que armazena informação genética?", "choices": ["DNA", "RNA", "ATP", "Proteína"], "a": 0}]};
+
+
+// state
+let state = {
+  name: localStorage.getItem('rpg_name') || "Herói",
+  level: Number(localStorage.getItem('rpg_level')||1),
+  xp: Number(localStorage.getItem('rpg_xp')||0),
+  completed: JSON.parse(localStorage.getItem('rpg_completed')||"{}"),
+  medals: JSON.parse(localStorage.getItem('rpg_medals')||"[]")
+};
+
+function save(){ localStorage.setItem('rpg_name', state.name); localStorage.setItem('rpg_level', state.level); localStorage.setItem('rpg_xp', state.xp); localStorage.setItem('rpg_completed', JSON.stringify(state.completed)); localStorage.setItem('rpg_medals', JSON.stringify(state.medals)); log('Jogo salvo.'); }
+function reset(){ if(!confirm('Resetar o jogo?')) return; state = {name:"Herói", level:1, xp:0, completed:{}, medals:[]}; save(); renderAll(); log('Jogo reiniciado.'); }
+
+document.getElementById('saveBtn').addEventListener('click', save);
+document.getElementById('resetBtn').addEventListener('click', reset);
+document.getElementById('btnName').addEventListener('click', ()=>{ const n=prompt('Nome do jogador', state.name); if(n){ state.name=n; save(); renderAll(); } });
+document.getElementById('btnDownload').addEventListener('click', ()=>{ const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'progresso_unicamp_rpg.json'; a.click(); URL.revokeObjectURL(url); });
+
+const realmList = document.getElementById('realmList');
+const mapArea = document.getElementById('mapArea');
+const missionPanel = document.getElementById('missionPanel');
+const logEl = document.getElementById('log');
+
+function log(msg){ const p=document.createElement('div'); p.textContent = new Date().toLocaleTimeString() + ' — ' + msg; logEl.prepend(p); }
+
+function renderRealms(){ realmList.innerHTML=''; mapArea.innerHTML=''; REINOS.forEach(r=>{ const li = document.createElement('li'); li.textContent = r.emoji + ' ' + r.name; li.addEventListener('click', ()=> openRealm(r)); realmList.appendChild(li); const card = document.createElement('div'); card.className='kingdom'; const h = document.createElement('h3'); h.textContent = r.emoji + ' ' + r.name; card.appendChild(h); r.missions.forEach(m=>{ const ms = document.createElement('div'); ms.className='mission'; ms.textContent = m; ms.addEventListener('click', ()=> selectMission(r.name,m)); card.appendChild(ms); }); mapArea.appendChild(card); }); }
+
+def_select = 
+let current = null;
+function selectMission(realm, mission){ current = {realm, mission}; missionPanel.innerHTML = '<div class="panel"><h3>'+realm+' — '+mission+'</h3><div id="qArea"></div></div>'; const qArea = document.getElementById('qArea'); qArea.innerHTML = '<div class="small">Resumo rápido e questões de treino</div>'; const qs = SAMPLE_QS[mission] || []; if(qs.length===0){ qArea.innerHTML += '<div class="empty">Ainda não há questões para este tópico. Use o Guia em PDF/MD para estudar.</div>'; return; } qs.forEach((qobj,idx)=>{ const qdiv = document.createElement('div'); qdiv.className='panel'; qdiv.style.marginTop='8px'; qdiv.innerHTML = '<div style="font-weight:700">Q'+(idx+1)+'. '+qobj.q+'</div>'; qobj.choices.forEach((c,i)=>{ const btn = document.createElement('button'); btn.className='btn ghost'; btn.style.margin='6px 6px 0 0'; btn.textContent = c; btn.addEventListener('click', ()=>{ if(i===qobj.a){ btn.style.border='2px solid #4be3ff'; btn.style.background='rgba(75,227,255,0.08)'; awardXP( (document.getElementById('mode').value==='unicamp')?35:30 ); log('Acertou: +XP'); state.completed[realm]=state.completed[realm]||{}; state.completed[realm][mission]=true; save(); renderAll(); } else { btn.style.border='2px solid #ff6b6b'; btn.style.background='rgba(255,107,107,0.04)'; log('Errado. Reveja o tópico.'); } }); qdiv.appendChild(btn); }); qArea.appendChild(qdiv); }); }
+function awardXP(n){ state.xp += n; checkLevel(); }
+
+function checkLevel(){ const need = 100 + (state.level-1)*80; if(state.xp >= need){ state.xp -= need; state.level += 1; state.medals.push('⭐ Nível '+state.level); log('Subiu para nível '+state.level); save(); } renderAll(); }
+
+function renderAll(){ document.getElementById('playerName').textContent = state.name; document.getElementById('playerLevel').textContent = 'Nível '+state.level+' • XP: '+state.xp; document.getElementById('playerMedals').textContent = 'Medalhas: '+(state.medals.join(' • ')||'—'); renderRealms(); }
+
+renderAll();
+log('Site expandido pronto. Boa jornada!');
